@@ -24,9 +24,14 @@ jobs:
           gradle-version: "8.9"
       - name: Build Nashr Mahi Calls
         run: gradle :nashr-mahi-calls:assembleDebug
+      - name: Locate generated APK
+        run: |
+          echo "APK files generated:"
+          find nashr-mahi-calls -type f -name "*.apk" -print
+          test -n "$(find nashr-mahi-calls -type f -name "*.apk" -print -quit)"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Nashr-Mahi-Calls-debug-apk
-          path: nashr-mahi-calls/app/build/outputs/apk/debug/app-debug.apk
+          path: nashr-mahi-calls/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
