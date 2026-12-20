@@ -25,13 +25,21 @@ jobs:
       - name: Build Nashr Mahi Calls
         run: gradle :nashr-mahi-calls:assembleDebug
       - name: Locate generated APK
+        id: locate-apk
+        shell: bash
         run: |
           echo "APK files generated:"
-          find nashr-mahi-calls -type f -name "*.apk" -print
-          test -n "$(find nashr-mahi-calls -type f -name "*.apk" -print -quit)"
+          find . -type f -path "*/build/outputs/apk/*/*.apk" -print
+          APK_PATH="$(find . -type f -path "*/build/outputs/apk/debug/*.apk" -print -quit)"
+          if [ -z "$APK_PATH" ]; then
+            echo "::error::APK was not found after a successful Gradle build."
+            exit 1
+          fi
+          echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
+          echo "Selected APK: $APK_PATH"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Nashr-Mahi-Calls-debug-apk
-          path: nashr-mahi-calls/app/build/outputs/apk/debug/*.apk
+          path: ${{ steps.locate-apk.outputs.apk_path }}
           if-no-files-found: error
