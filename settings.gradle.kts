@@ -4,4 +4,5 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "Tamasbama"
-include(":app")
+include(":app", ":nashr-mahi-calls")
+project(":nashr-mahi-calls").projectDir = file("nashr-mahi-calls/app")
